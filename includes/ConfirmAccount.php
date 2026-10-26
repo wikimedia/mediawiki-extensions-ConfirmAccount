@@ -41,9 +41,7 @@ class ConfirmAccount {
 			if ( $key ) {
 				$path = $repo->getZonePath( 'public' ) . '/' .
 					UserAccountRequest::relPathFromKey( $key );
-				if ( $path && file_exists( $path ) ) {
-					unlink( $path );
-				}
+				$repo->quickPurge( $path );
 			}
 			$dbw->delete( 'account_requests', [ 'acr_id' => $row->acr_id ], __METHOD__ );
 		}
