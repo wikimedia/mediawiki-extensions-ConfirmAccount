@@ -15,21 +15,25 @@ use MediaWiki\User\UserRigorOptions;
 use Wikimedia\Rdbms\LBFactory;
 
 class AccountConfirm {
-	/* User making the confirmation */
-	protected $admin;
+	/** User making the confirmation */
+	protected User $admin;
 	protected UserAccountRequest $accountReq;
 	protected MediaWikiServices $mws;
 	protected LBFactory $lbFactory;
 	protected UserFactory $userFactory;
 	protected FormatterFactory $ff;
-	/* Admin-overridable name and fields filled from request form */
+	/** @var string Admin-overridable name and fields filled from request form */
 	protected $userName;
+	/** @var string */
 	protected $bio;
+	/** @var int */
 	protected $type;
 	/** @var array */
 	protected $areas;
 
+	/** @var string */
 	protected $action;
+	/** @var string */
 	protected $reason;
 
 	/** @var bool Enable dummy "complete" action */
@@ -213,6 +217,9 @@ class AccountConfirm {
 		return [ true, null, null ];
 	}
 
+	/**
+	 * @return array
+	 */
 	protected function acceptRequest() {
 		global $wgAccountRequestTypes;
 
@@ -232,6 +239,10 @@ class AccountConfirm {
 		return [ true, null, $redirTitle->getFullURL( $params ) ];
 	}
 
+	/**
+	 * @param IContextSource $context
+	 * @return array
+	 */
 	protected function completeRequest( IContextSource $context ) {
 		global $wgConfirmAccountSaveInfo;
 		global $wgConfirmAccountRequestFormItems, $wgConfirmAccountFSRepos;
@@ -347,6 +358,10 @@ class AccountConfirm {
 		$this->createUserTalkPage( $user );
 	}
 
+	/**
+	 * @param int $type
+	 * @return string
+	 */
 	protected static function getGroupFromType( $type ) {
 		global $wgAccountRequestTypes;
 
@@ -359,6 +374,10 @@ class AccountConfirm {
 		return $group;
 	}
 
+	/**
+	 * @param int $type
+	 * @return string
+	 */
 	protected static function getAutoTextFromType( $type ) {
 		global $wgAccountRequestTypes;
 

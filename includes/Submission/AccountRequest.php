@@ -21,30 +21,49 @@ class AccountRequest {
 	/* Reusable MWS instance. */
 	protected MediaWikiServices $mws;
 	/* User making the request */
-	protected $requester;
+	protected User $requester;
 	/* Copy of the parameters for the hook */
-	protected $params;
+	protected array $params;
+
 	/* Desired name and fields filled from form */
+	/** @var string */
 	protected $userName;
+	/** @var string */
 	protected $realName;
+	/** @var bool */
 	protected $tosAccepted;
+	/** @var string */
 	protected $email;
+	/** @var string */
 	protected $bio;
+	/** @var string */
 	protected $notes;
+	/** @var string */
 	protected $urls;
+	/** @var int */
 	protected $type;
 	/** @var array */
 	protected $areas;
+	/** @var string */
 	protected $registration;
+	/** @var string */
 	protected $ip;
+	/** @var string */
 	protected $xff;
+	/** @var string */
 	protected $agent;
+
 	/* File attachment fields */
-	protected $attachmentSrcName; // user given attachment base name
-	protected $attachmentPrevName; // user given attachment base name last attempt
-	protected $attachmentDidNotForget; // user already saw "please re-attach" notice
-	protected $attachmentSize; // bytes size of file
-	protected $attachmentTempPath; // tmp path file was uploaded to FS
+	/** @var string user given attachment base name */
+	protected $attachmentSrcName;
+	/** @var string user given attachment base name last attempt */
+	protected $attachmentPrevName;
+	/** @var bool user already saw "please re-attach" notice */
+	protected $attachmentDidNotForget;
+	/** @var int bytes size of file */
+	protected $attachmentSize;
+	/** @var string tmp path file was uploaded to FS */
+	protected $attachmentTempPath;
 
 	public function __construct( User $requester, array $params ) {
 		$this->mws = MediaWikiServices::getInstance();
@@ -71,7 +90,7 @@ class AccountRequest {
 	}
 
 	/**
-	 * @return string
+	 * @return bool
 	 */
 	public function getAttachmentDidNotForget() {
 		return $this->attachmentDidNotForget;

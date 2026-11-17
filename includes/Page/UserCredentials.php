@@ -12,29 +12,20 @@ use MediaWiki\User\UserGroupManager;
 use MediaWiki\User\UserGroupMembership;
 use MediaWiki\User\UserIdentityLookup;
 use PermissionsError;
+use stdClass;
 use Wikimedia\Rdbms\ILoadBalancer;
 
 class UserCredentials extends SpecialPage {
-	protected $target, $file;
+	/** @var string */
+	protected $target;
+	/** @var string|null */
+	protected $file;
 
 	private ILoadBalancer $loadBalancer;
+	private UserGroupManager $userGroupManager;
+	private UserIdentityLookup $userIdentityLookup;
 
-	/**
-	 * @var UserGroupManager
-	 */
-	private $userGroupManager;
-
-	/**
-	 * @var UserIdentityLookup
-	 */
-	private $userIdentityLookup;
-
-	/**
-	 * @param ILoadBalancer $loadBalancer
-	 * @param UserGroupManager $userGroupManager
-	 * @param UserIdentityLookup $userIdentityLookup
-	 */
-	function __construct(
+	public function __construct(
 		ILoadBalancer $loadBalancer,
 		UserGroupManager $userGroupManager,
 		UserIdentityLookup $userIdentityLookup
@@ -50,12 +41,14 @@ class UserCredentials extends SpecialPage {
 		return 'lookupcredentials';
 	}
 
+	/** @inheritDoc */
 	public function userCanExecute( User $user ) {
-		global $wgConfirmAccountSaveInfo;
-		return $wgConfirmAccountSaveInfo && parent::userCanExecute( $user );
+		return $this->getConfig()->get( 'ConfirmAccountSaveInfo' ) &&
+			parent::userCanExecute( $user );
 	}
 
-	function execute( $par ) {
+	/** @inheritDoc */
+	public function execute( $par ) {
 		$out = $this->getOutput();
 		$request = $this->getRequest();
 
@@ -81,9 +74,7 @@ class UserCredentials extends SpecialPage {
 		$out->addModules( 'ext.confirmAccount' ); // CSS
 	}
 
-	function showForm() {
-		global $wgScript;
-
+	private function showForm() {
 		$username = str_replace( '_', ' ', $this->target );
 		$formDescriptor = [
 			'user' => [
@@ -99,7 +90,7 @@ class UserCredentials extends SpecialPage {
 		$htmlForm = HTMLForm::factory( 'ooui', $formDescriptor, $this->getContext() );
 		$htmlForm
 			->addHiddenField( 'title', $this->getPageTitle()->getPrefixedText() )
-			->setAction( $wgScript )
+			->setAction( $this->getConfig()->get( 'Script' ) )
 			->setMethod( 'get' )
 			->setName( 'stablization' )
 			->setSubmitTextMsg( 'go' )
@@ -108,7 +99,7 @@ class UserCredentials extends SpecialPage {
 			->displayForm( false );
 	}
 
-	function showCredentials() {
+	private function showCredentials() {
 		$reqUser = $this->getUser();
 		$out = $this->getOutput();
 
@@ -258,18 +249,21 @@ class UserCredentials extends SpecialPage {
 		$out->addHTML( $form );
 	}
 
+	/**
+	 * @param string $name
+	 * @return bool
+	 */
 	protected function hasItem( $name ) {
-		global $wgConfirmAccountRequestFormItems;
-
-		return $wgConfirmAccountRequestFormItems[$name]['enabled'];
+		return $this->getConfig()->get( 'ConfirmAccountRequestFormItems' )[$name]['enabled'];
 	}
 
 	/**
 	 * Show a private file requested by the visitor.
 	 * @param string $key
 	 */
-	function showFile( $key ) {
-		global $wgConfirmAccountFSRepos;
+	private function showFile( $key ) {
+		$confirmAccountFSRepos = $this->getConfig()->get( 'ConfirmAccountFSRepos' );
+
 		$out = $this->getOutput();
 		$request = $this->getRequest();
 
@@ -283,14 +277,17 @@ class UserCredentials extends SpecialPage {
 		$request->response()->header( 'Cache-Control: no-cache, no-store, max-age=0, must-revalidate' );
 		$request->response()->header( 'Pragma: no-cache' );
 
-		$repo = ConfirmAccount::getFileRepo( $wgConfirmAccountFSRepos['accountcreds'] );
+		$repo = ConfirmAccount::getFileRepo( $confirmAccountFSRepos['accountcreds'] );
 		$path = $repo->getZonePath( 'public' ) . '/' .
 			UserAccountRequest::relPathFromKey( $key );
 
 		$repo->streamFileWithStatus( $path );
 	}
 
-	function getAccountData() {
+	/**
+	 * @return stdClass|false
+	 */
+	private function getAccountData() {
 		$userIdentity = $this->userIdentityLookup->getUserIdentityByName( $this->target );
 		if ( !$userIdentity || !$userIdentity->isRegistered() ) {
 			return false;
@@ -304,6 +301,7 @@ class UserCredentials extends SpecialPage {
 		return $row;
 	}
 
+	/** @inheritDoc */
 	protected function getGroupName() {
 		return 'users';
 	}

@@ -11,32 +11,44 @@ use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\Title;
 use MediaWiki\User\UserFactory;
 use PermissionsError;
+use stdClass;
 use Wikimedia\ObjectCache\WANObjectCache;
 
 class ConfirmAccounts extends SpecialPage {
+	/** @var int */
 	protected $queueType = -1;
+	/** @var int|null */
 	protected $acrID = 0;
+	/** @var string|null */
 	protected $file = '';
 
+	/** @var bool */
 	protected $showHeld = false;
+	/** @var bool */
 	protected $showRejects = false;
+	/** @var bool */
 	protected $showStale = false;
 
 	/** @var UserAccountRequest */
 	protected $accountReq;
+	/** @var string */
 	protected $reqUsername;
+	/** @var int|null */
 	protected $reqType;
+	/** @var string */
 	protected $reqBio;
-	/** @var array */
+	/** @var array<string,int> */
 	protected $reqAreas;
 
+	/** @var string|null */
 	protected $submitType;
+	/** @var string */
 	protected $reason;
 
 	private UserFactory $userFactory;
 	private WANObjectCache $cache;
 
-	function __construct(
+	public function __construct(
 		UserFactory $userFactory,
 		WANObjectCache $cache
 	) {
@@ -50,19 +62,21 @@ class ConfirmAccounts extends SpecialPage {
 		return 'confirmaccount';
 	}
 
+	/** @inheritDoc */
 	public function doesWrites() {
 		return true;
 	}
 
-	function execute( $par ) {
-		global $wgAccountRequestTypes;
+	/** @inheritDoc */
+	public function execute( $par ) {
+		$accountRequestTypes = $this->getConfig()->get( 'AccountRequestTypes' );
 
 		$reqUser = $this->getUser();
 		$request = $this->getRequest();
 
 		if ( !$reqUser->isAllowed( 'confirmaccount' ) ) {
 			throw new PermissionsError( 'confirmaccount' );
-		} elseif ( !$reqUser->getID() ) {
+		} elseif ( !$reqUser->isRegistered() ) {
 			throw new PermissionsError( 'user' );
 		}
 
@@ -71,7 +85,7 @@ class ConfirmAccounts extends SpecialPage {
 		# Use the special page param to act as a super type.
 		# Convert this to its integer form.
 		$this->queueType = -1;
-		foreach ( $wgAccountRequestTypes as $i => $params ) {
+		foreach ( $accountRequestTypes as $i => $params ) {
 			if ( $params[0] === $par ) {
 				$this->queueType = $i;
 				break;
@@ -109,7 +123,7 @@ class ConfirmAccounts extends SpecialPage {
 				$this->reqUsername = trim( $request->getText( 'wpNewName' ) );
 				# For changing the position recieved by requester
 				$this->reqType = $request->getIntOrNull( 'wpType' );
-				if ( !isset( $wgAccountRequestTypes[$this->reqType] ) ) {
+				if ( !isset( $accountRequestTypes[$this->reqType] ) ) {
 					$this->reqType = null;
 				}
 				# For removing private info or such from bios
@@ -221,7 +235,7 @@ class ConfirmAccounts extends SpecialPage {
 	}
 
 	protected function showQueues() {
-		global $wgAccountRequestTypes;
+		$accountRequestTypes = $this->getConfig()->get( 'AccountRequestTypes' );
 
 		$out = $this->getOutput();
 
@@ -230,7 +244,7 @@ class ConfirmAccounts extends SpecialPage {
 
 		# List each queue and some information about it...
 		$out->addHTML( '<ul>' );
-		foreach ( $wgAccountRequestTypes as $i => $params ) {
+		foreach ( $accountRequestTypes as $i => $params ) {
 			$titleObj = SpecialPage::getTitleFor( 'ConfirmAccounts', $params[0] );
 			$counts = ConfirmAccount::getOpenRequestCount( $i );
 
@@ -285,7 +299,7 @@ class ConfirmAccounts extends SpecialPage {
 	 * @param string $msg
 	 */
 	protected function showAccountConfirmForm( $msg = '' ) {
-		global $wgAccountRequestTypes;
+		$accountRequestTypes = $this->getConfig()->get( 'AccountRequestTypes' );
 
 		$out = $this->getOutput();
 		$reqUser = $this->getUser();
@@ -360,12 +374,12 @@ class ConfirmAccounts extends SpecialPage {
 		}
 		$form .= "<tr><td>" . $this->msg( 'confirmaccount-email' )->escaped() . "</td>";
 		$form .= "<td>" . htmlspecialchars( $accountReq->getEmail() ) . $econf . "</td></tr>\n";
-		if ( count( $wgAccountRequestTypes ) > 1 ) {
+		if ( count( $accountRequestTypes ) > 1 ) {
 			$options = [];
 			$form .= "<tr><td><strong>" . $this->msg(
 				'confirmaccount-reqtype'
 			)->escaped() . "</strong></td><td>";
-			foreach ( array_keys( $wgAccountRequestTypes ) as $i ) {
+			foreach ( array_keys( $accountRequestTypes ) as $i ) {
 				$options[] = Html::element( 'option', [
 					'value' => $i, 'selected' => ( $i == $this->reqType ) ? 'selected' : null
 				], $this->msg( "confirmaccount-pos-$i" )->text() );
@@ -557,10 +571,12 @@ class ConfirmAccounts extends SpecialPage {
 		$this->cache->set( $key, $reqUser->getID(), 60 * 10 );
 	}
 
+	/**
+	 * @param string $name
+	 * @return bool
+	 */
 	protected function hasItem( $name ) {
-		global $wgConfirmAccountRequestFormItems;
-
-		return $wgConfirmAccountRequestFormItems[$name]['enabled'];
+		return $this->getConfig()->get( 'ConfirmAccountRequestFormItems' )[$name]['enabled'];
 	}
 
 	/**
@@ -568,7 +584,7 @@ class ConfirmAccounts extends SpecialPage {
 	 * @param string $key
 	 */
 	protected function showFile( $key ) {
-		global $wgConfirmAccountFSRepos;
+		$confirmAccountFSRepos = $this->getConfig()->get( 'ConfirmAccountFSRepos' );
 
 		$out = $this->getOutput();
 		$request = $this->getRequest();
@@ -583,7 +599,7 @@ class ConfirmAccounts extends SpecialPage {
 		$request->response()->header( 'Cache-Control: no-cache, no-store, max-age=0, must-revalidate' );
 		$request->response()->header( 'Pragma: no-cache' );
 
-		$repo = ConfirmAccount::getFileRepo( $wgConfirmAccountFSRepos['accountreqs'] );
+		$repo = ConfirmAccount::getFileRepo( $confirmAccountFSRepos['accountreqs'] );
 		$path = $repo->getZonePath( 'public' ) . '/' .
 			UserAccountRequest::relPathFromKey( $key );
 
@@ -850,6 +866,7 @@ class ConfirmAccounts extends SpecialPage {
 		return $r;
 	}
 
+	/** @inheritDoc */
 	protected function getGroupName() {
 		return 'users';
 	}

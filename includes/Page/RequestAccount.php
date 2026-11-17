@@ -20,40 +20,51 @@ use UserMailer;
 use Wikimedia\Rdbms\IDBAccessObject;
 
 class RequestAccount extends SpecialPage {
-	protected $mUsername; // string
-	protected $mRealName; // string
-	protected $mEmail; // string
-	protected $mBio; // string
-	protected $mNotes; // string
-	protected $mUrls; // string
-	protected $mToS; // bool
-	protected $mType; // integer
-	/** @var array */
+	/** @var string */
+	protected $mUsername;
+	/** @var string */
+	protected $mRealName;
+	/** @var string */
+	protected $mEmail;
+	/** @var string */
+	protected $mBio;
+	/** @var string */
+	protected $mNotes;
+	/** @var string */
+	protected $mUrls;
+	/** @var bool */
+	protected $mToS;
+	/** @var int */
+	protected $mType;
+	/** @var array<string,int> */
 	protected $mAreas;
 
-	protected $mPrevAttachment; // string
-	protected $mForgotAttachment; // bool
-	protected $mSrcName; // string
-	protected $mFileSize; // integer
-	protected $mTempPath; // string
+	/** @var string */
+	protected $mPrevAttachment;
+	/** @var bool */
+	protected $mForgotAttachment;
+	/** @var string|null */
+	protected $mSrcName;
+	/** @var int */
+	protected $mFileSize;
+	/** @var string|null */
+	protected $mTempPath;
 
-	/** @var UserFactory */
-	private $userFactory;
+	private UserFactory $userFactory;
 
-	/**
-	 * @param UserFactory $userFactory
-	 */
-	function __construct( UserFactory $userFactory ) {
+	public function __construct( UserFactory $userFactory ) {
 		parent::__construct( 'RequestAccount' );
 		$this->userFactory = $userFactory;
 	}
 
+	/** @inheritDoc */
 	public function doesWrites() {
 		return true;
 	}
 
-	function execute( $par ) {
-		global $wgAccountRequestTypes;
+	/** @inheritDoc */
+	public function execute( $par ) {
+		$accountRequestTypes = $this->getConfig()->get( 'AccountRequestTypes' );
 
 		$reqUser = $this->getUser();
 		$request = $this->getRequest();
@@ -88,7 +99,7 @@ class RequestAccount extends SpecialPage {
 		$this->mToS = $this->hasItem( 'TermsOfService' ) ? $request->getBool( 'wpToS' ) : false;
 		# Which account request queue this belongs in...
 		$this->mType = $request->getInt( 'wpType' );
-		$this->mType = isset( $wgAccountRequestTypes[$this->mType] ) ? $this->mType : 0;
+		$this->mType = isset( $accountRequestTypes[$this->mType] ) ? $this->mType : 0;
 		# Load areas user plans to be active in...
 		$this->mAreas = [];
 		if ( $this->hasItem( 'AreasOfInterest' ) ) {
@@ -116,8 +127,12 @@ class RequestAccount extends SpecialPage {
 		$this->getOutput()->addModules( 'ext.confirmAccount' ); // CSS
 	}
 
+	/**
+	 * @param string $msg
+	 * @param bool $forgotFile
+	 */
 	protected function showForm( $msg = '', $forgotFile = 0 ) {
-		global $wgAccountRequestTypes, $wgMakeUserPageFromBio;
+		$accountRequestTypes = $this->getConfig()->get( 'AccountRequestTypes' );
 
 		$reqUser = $this->getUser();
 
@@ -130,7 +145,7 @@ class RequestAccount extends SpecialPage {
 			$out->addHTML( Html::errorBox( $msg ) );
 		}
 		# Give notice to users that are logged in
-		if ( $reqUser->getID() ) {
+		if ( $reqUser->isRegistered() ) {
 			$out->addWikiMsg( 'requestaccount-dup' );
 		}
 
@@ -157,10 +172,10 @@ class RequestAccount extends SpecialPage {
 		$form .= "<td>" . Html::input(
 			'wpEmail', $this->mEmail, 'text', [ 'id' => 'wpEmail', 'size' => 30 ]
 		) . "</td></tr>\n";
-		if ( count( $wgAccountRequestTypes ) > 1 ) {
+		if ( count( $accountRequestTypes ) > 1 ) {
 			$form .= "<tr><td>" . $this->msg( 'requestaccount-reqtype' )->escaped() . "</td><td>";
 			$options = [];
-			foreach ( array_keys( $wgAccountRequestTypes ) as $i ) {
+			foreach ( array_keys( $accountRequestTypes ) as $i ) {
 				$options[] = Html::element(
 					'option',
 					[ 'value' => $i, 'selected' => ( $i == $this->mType ) ? 'selected' : null ],
@@ -223,7 +238,7 @@ class RequestAccount extends SpecialPage {
 				$form .= '</table>';
 			}
 			if ( $this->hasItem( 'Biography' ) ) {
-				if ( $wgMakeUserPageFromBio ) {
+				if ( $this->getConfig()->get( 'MakeUserPageFromBio' ) ) {
 					$form .= $this->msg( 'requestaccount-bio-text-i' )->parseAsBlock() . "\n";
 				}
 				$form .= $this->msg( 'requestaccount-bio-text' )->parseAsBlock() . "\n";
@@ -303,10 +318,12 @@ class RequestAccount extends SpecialPage {
 		$out->addWikiMsg( 'requestaccount-footer' );
 	}
 
+	/**
+	 * @param string $name
+	 * @return bool
+	 */
 	protected function hasItem( $name ) {
-		global $wgConfirmAccountRequestFormItems;
-
-		return $wgConfirmAccountRequestFormItems[$name]['enabled'];
+		return $this->getConfig()->get( 'ConfirmAccountRequestFormItems' )[$name]['enabled'];
 	}
 
 	protected function doSubmit() {
@@ -322,10 +339,11 @@ class RequestAccount extends SpecialPage {
 		$u->setEmail( $this->mEmail );
 		$u->setRealName( $this->mRealName );
 		# FIXME: Hack! If we don't want captchas for requests, temporarily turn it off!
-		global $wgConfirmAccountCaptchas, $wgCaptchaTriggers;
-		if ( !$wgConfirmAccountCaptchas && isset( $wgCaptchaTriggers ) ) {
-			$old = $wgCaptchaTriggers['createaccount'];
-			$wgCaptchaTriggers['createaccount'] = false;
+		$confirmAccountCaptchas = $this->getConfig()->get( 'ConfirmAccountCaptchas' );
+		$captchaTriggers = $this->getConfig()->get( 'CaptchaTriggers' );
+		if ( !$confirmAccountCaptchas && isset( $captchaTriggers ) ) {
+			$old = $captchaTriggers['createaccount'];
+			$captchaTriggers['createaccount'] = false;
 		}
 		$abortError = '';
 		if ( !$this->getHookContainer()->run( 'AbortNewAccount', [ $u, &$abortError ] ) ) {
@@ -335,8 +353,8 @@ class RequestAccount extends SpecialPage {
 			return;
 		}
 		# Set it back!
-		if ( !$wgConfirmAccountCaptchas && isset( $wgCaptchaTriggers ) ) {
-			$wgCaptchaTriggers['createaccount'] = $old;
+		if ( !$confirmAccountCaptchas && isset( $captchaTriggers ) ) {
+			$captchaTriggers['createaccount'] = $old;
 		}
 
 		# Build submission object...
@@ -411,7 +429,8 @@ class RequestAccount extends SpecialPage {
 	 * @return void
 	 */
 	protected function confirmEmailToken( $code ) {
-		global $wgConfirmAccountContact, $wgPasswordSender;
+		$confirmAccountContact = $this->getConfig()->get( 'ConfirmAccountContact' );
+		$passwordSender = $this->getConfig()->get( 'PasswordSender' );
 
 		$reqUser = $this->getUser();
 		$out = $this->getOutput();
@@ -425,7 +444,7 @@ class RequestAccount extends SpecialPage {
 			$adminsNotify = ConfirmAccount::getAdminsToNotify();
 			$adminsNotify->rewind();
 			# Send an email to admin after email has been confirmed
-			if ( $adminsNotify->count() || $wgConfirmAccountContact != '' ) {
+			if ( $adminsNotify->count() || $confirmAccountContact != '' ) {
 				$title = SpecialPage::getTitleFor( 'ConfirmAccounts' );
 				$subject = $this->msg(
 					'requestaccount-email-subj-admin' )->inContentLanguage()->escaped();
@@ -433,9 +452,9 @@ class RequestAccount extends SpecialPage {
 					'requestaccount-email-body-admin', $name, $title->getCanonicalURL(),
 					...$bodyArguments )->inContentLanguage()->text();
 				# Actually send the email...
-				if ( $wgConfirmAccountContact != '' ) {
-					$source = new MailAddress( $wgPasswordSender, wfMessage( 'emailsender' )->text() );
-					$target = new MailAddress( $wgConfirmAccountContact );
+				if ( $confirmAccountContact != '' ) {
+					$source = new MailAddress( $passwordSender, $this->msg( 'emailsender' )->text() );
+					$target = new MailAddress( $confirmAccountContact );
 					$result = UserMailer::send( $target, $source, $subject, $body );
 					if ( !$result->isOK() ) {
 						wfDebug( "Could not sent email to admin at $target\n" );
@@ -470,6 +489,7 @@ class RequestAccount extends SpecialPage {
 		}
 	}
 
+	/** @inheritDoc */
 	protected function getGroupName() {
 		return 'login';
 	}

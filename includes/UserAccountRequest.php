@@ -5,33 +5,59 @@ namespace MediaWiki\Extension\ConfirmAccount;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\User\User;
 use MWException;
+use stdClass;
 
 class UserAccountRequest {
 	/* Initially supplied fields */
+	/** @var int */
 	protected $id;
+	/** @var string */
 	protected $name;
+	/** @var string */
 	protected $realName;
+	/** @var string */
 	protected $email;
+	/** @var string */
 	protected $registration;
+	/** @var string */
 	protected $bio;
+	/** @var string */
 	protected $notes;
+	/** @var string */
 	protected $urls;
+	/** @var int */
 	protected $type;
+	/** @var array */
 	protected $areas;
+	/** @var string|null */
 	protected $fileName;
+	/** @var string|null */
 	protected $fileStorageKey;
+	/** @var string */
 	protected $ip;
+	/** @var string */
 	protected $xff;
+	/** @var string */
 	protected $agent;
+	/** @var string */
 	protected $emailToken;
+	/** @var string */
 	protected $emailTokenExpires;
+
 	/* Fields set if user later confirms email */
+	/** @var string|null */
 	protected $emailAuthTimestamp;
+
 	/* Fields used by the admins */
+	/** @var bool */
 	protected $deleted;
+	/** @var string|null */
 	protected $rejectedTimestamp;
+	/** @var string|null */
 	protected $heldTimestamp;
+	/** @var int */
 	protected $user;
+	/** @var string */
 	protected $comment;
 
 	private function __construct() {
@@ -196,7 +222,7 @@ class UserAccountRequest {
 	}
 
 	/**
-	 * @return array
+	 * @return string
 	 */
 	public function getUrls() {
 		return $this->urls;

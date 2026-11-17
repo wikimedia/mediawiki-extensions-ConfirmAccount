@@ -2,6 +2,7 @@
 
 namespace MediaWiki\Extension\ConfirmAccount;
 
+use MediaWiki\Extension\ConfirmAccount\Page\ConfirmAccounts;
 use MediaWiki\Pager\ReverseChronologicalPager;
 use MediaWiki\Title\Title;
 use stdClass;
@@ -10,10 +11,24 @@ use stdClass;
  * Query to list out pending accounts
  */
 class Pager extends ReverseChronologicalPager {
-	public $mForm, $mConds;
-	public $rejects, $stale;
+	/** @var ConfirmAccounts */
+	public $mForm;
+	/** @var array */
+	public $mConds;
+	/** @var bool */
+	public $rejects;
+	/** @var bool */
+	public $stale;
 
-	function __construct(
+	/**
+	 * @param ConfirmAccounts $form
+	 * @param array $conds
+	 * @param int $type
+	 * @param bool $rejects
+	 * @param bool $showHeld
+	 * @param bool $showStale
+	 */
+	public function __construct(
 		$form, $conds, $type, $rejects = false, $showHeld = false, $showStale = false
 	) {
 		$this->mForm = $form;
@@ -43,7 +58,7 @@ class Pager extends ReverseChronologicalPager {
 	/**
 	 * @return Title
 	 */
-	function getTitle() {
+	public function getTitle() {
 		return $this->mForm->getFullTitle();
 	}
 
@@ -51,14 +66,14 @@ class Pager extends ReverseChronologicalPager {
 	 * @param stdClass $row
 	 * @return string
 	 */
-	function formatRow( $row ) {
+	public function formatRow( $row ) {
 		return $this->mForm->formatRow( $row );
 	}
 
 	/**
 	 * @return string
 	 */
-	function getStartBody() {
+	protected function getStartBody() {
 		if ( $this->getNumRows() ) {
 			return '<ul>';
 		} else {
@@ -69,7 +84,7 @@ class Pager extends ReverseChronologicalPager {
 	/**
 	 * @return string
 	 */
-	function getEndBody() {
+	protected function getEndBody() {
 		if ( $this->getNumRows() ) {
 			return '</ul>';
 		} else {
@@ -80,7 +95,7 @@ class Pager extends ReverseChronologicalPager {
 	/**
 	 * @return array
 	 */
-	function getQueryInfo() {
+	public function getQueryInfo() {
 		$conds = $this->mConds;
 		$tables = [ 'account_requests' ];
 		$fields = [ 'acr_id', 'acr_name', 'acr_real_name', 'acr_registration', 'acr_held',
@@ -106,7 +121,7 @@ class Pager extends ReverseChronologicalPager {
 	/**
 	 * @return string
 	 */
-	function getIndexField() {
+	public function getIndexField() {
 		return 'acr_registration';
 	}
 }

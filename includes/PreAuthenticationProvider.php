@@ -35,7 +35,7 @@ use MWException;
 use StatusValue;
 
 class PreAuthenticationProvider extends AbstractPreAuthenticationProvider {
-	const SESSION_INFO_KEY = 'ConfirmAccountRequestInfo';
+	private const SESSION_INFO_KEY = 'ConfirmAccountRequestInfo';
 
 	/**
 	 * @param User $user
@@ -112,7 +112,8 @@ class PreAuthenticationProvider extends AbstractPreAuthenticationProvider {
 		return StatusValue::newGood();
 	}
 
-	public function postAccountCreation( $_, $creator, AuthenticationResponse $response ) {
+	/** @inheritDoc */
+	public function postAccountCreation( $user, $creator, AuthenticationResponse $response ) {
 		if ( $response->status === AuthenticationResponse::FAIL ) {
 			return; // nothing happened
 		}
