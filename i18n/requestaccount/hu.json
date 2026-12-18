@@ -8,7 +8,8 @@
 			"Glanthor Reviol",
 			"Macofe",
 			"Tacsipacsi",
-			"Tgr"
+			"Tgr",
+			"Koko1998"
 		]
 	},
 	"requestaccount": "Felhasználói fiók kérése",
@@ -25,7 +26,7 @@
 	"requestaccount-areas-text": "Válaszd ki azokat a témaköröket, amelyek területén szaktudással rendelkezel vagy dolgozni szeretnél főként.",
 	"requestaccount-ext-text": "A következő információ titkos marad, és csak a kérelem során lesz használva.\nMegadhatsz kapcsolati adatokat, pl. telefonszámot, hogy segíts a személyazonosságod megerősítésében.",
 	"requestaccount-bio-text": "Az életrajzod lesz a felhasználói lapod alapértelmezett tartalma.\nPróbálj meg bizonyítványokat is belefoglalni.\nGyőződj meg arról, hogy tényleg közzé szeretnéd-e tenni ezeket az információkat.\nA nevedet megváltoztathatod a „[[Special:Preferences|beállításaim]]” lapon.",
-	"requestaccount-real": "Valódi név:",
+	"requestaccount-real": "Valódi név (opcionális):",
 	"requestaccount-same": "(ugyanaz, mint a valódi név)",
 	"requestaccount-email": "E-mail-cím:",
 	"requestaccount-reqtype": "Pozíció:",
