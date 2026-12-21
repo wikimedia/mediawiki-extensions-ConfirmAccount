@@ -1,0 +1,27 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"usercredentials": "ورتن آلا سنداں",
+	"usercredentials-leg": "ورتن آلے دیاں تصدیق تھیاں سنداں ڳولو",
+	"usercredentials-user": "ورتن آلا ناں:",
+	"usercredentials-text": "ہیٹھ چُݨے ورتن آلا کھاتے دیاں تصدیق تھیاں سنداں ہِن۔",
+	"usercredentials-leg-user": "ورتن آلا کھاتہ",
+	"usercredentials-leg-areas": "دلچسپی دے وݙے شعبے",
+	"usercredentials-leg-person": "ذاتی ڄاݨکاری",
+	"usercredentials-leg-other": "ٻئی ڄاݨکاری",
+	"usercredentials-leg-ip": "IP پتہ ڈیٹا",
+	"usercredentials-email": "ای میل پتہ:",
+	"usercredentials-real": "اصل ناں:",
+	"usercredentials-bio": "سوانح:",
+	"usercredentials-attach": "خلاصہ/CV:",
+	"usercredentials-notes": "ودھ نوٹ:",
+	"usercredentials-urls": "ویب سائٹاں دی لسٹ:",
+	"usercredentials-ip": "اصل IP پتہ:",
+	"usercredentials-xff": "اصل X-Forwarded-For:",
+	"usercredentials-agent": "اصل User-Agent:",
+	"usercredentials-member": "حقوق:",
+	"usercredentials-badid": "ایں صارف کیتے کوئی اسناد کائنی ملے۔ ݙیکھو جو ناں درست لکھیا ڳئے۔"
+}
