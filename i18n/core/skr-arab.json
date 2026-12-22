@@ -1,0 +1,16 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"confirmaccount-newrequests": "'''$1''' کھلی ای میل تصدیق تھئی [[Special:ConfirmAccounts|کھاتہ {{PLURAL:$1|درخواست زیر التوا ہے|درخواستاں زیر التوا ہِن}}]]۔ '''تُہاݙی توجہ لوڑیندی ہے!'''",
+	"requestaccount-loginnotice": "ورتن آلا کھاتہ حاصل کرݨ کیتے، تہاکوں '''[[Special:RequestAccount|ہک دی درخواست کرݨی پوسی]]'''۔",
+	"action-confirmaccount": "کھاتے جانچو تے قبول کرو",
+	"right-confirmaccount": "[[Special:ConfirmAccounts|درخواست ݙتے ڳئے کھاتاں آلی قطار]] ویکھو",
+	"right-confirmaccount-notify": "نویں منظور شدہ کھاتہ درخواستاں بارے ای میل نال اطلاع گھنو",
+	"action-requestips": "درخواست تھئے کھاتے عمل کریندے ویلے درخواست کرݨ آلے دے IP پتے ݙیکھو",
+	"right-requestips": "درخواست ݙتے ڳئے کھاتاں تے کم کرݨ ویلے درخواست کنندہ دے IP پتے ویکھو",
+	"action-lookupcredentials": "ورتن آلا سنداں ݙیکھو",
+	"right-lookupcredentials": "[[Special:UserCredentials|ورتن آلے دیاں سنداں]] ویکھو"
+}
